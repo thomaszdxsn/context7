@@ -5,6 +5,17 @@
 **Status**: Draft  
 **Input**: User description: "开发一个 Raycast 扩展用于搜索 Context7 文档"
 
+## Clarifications
+
+### Session 2025-12-18
+- Q: 通过哪种方式访问 Context7 服务？ → A: 直接调用 Context7 REST API（不使用第三方 SDK）
+- Q: Context7 API 基础 URL？ → A: `https://context7.com/api/v2/`
+- Q: 搜索结果分页处理方式？ → A: 无限滚动加载（用户滚动到底部时自动加载更多）
+- Q: API Key 认证方式？ → A: Authorization Header: `Authorization: Bearer <key>`
+- Q: 搜索输入防抖延迟？ → A: 300ms（平衡响应速度和请求效率）
+
+---
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Quick Library Search (Priority: P1)
@@ -65,7 +76,9 @@ As a developer reading documentation, I want to quickly copy specific code snipp
 
 **Acceptance Scenarios**:
 
-1. **Given** I am viewing documentation with multiple code blocks, **When** I highlight a code block and use the "Copy Code" action, **Then** only that specific code block is copied to my clipboard without Markdown formatting.
+1. **Given** I am viewing documentation with multiple code blocks, **When** I select a "Copy Code Block" action from the action menu (showing numbered code blocks), **Then** only that specific code block is copied to my clipboard without Markdown formatting.
+
+**Implementation Note**: Raycast's Detail view does not support interactive text selection. Implementation will use ActionPanel with "Copy Code Block N" actions for each code block found in the documentation.
 
 ---
 
@@ -100,6 +113,8 @@ As a developer reading documentation, I want to quickly copy specific code snipp
 - **FR-016**: Extension preferences MUST include a text field for "Context7 API Key" with an English title and description explaining optional usage and benefits.
 - **FR-017**: All user-facing interface text (commands, actions, preferences) MUST be in English.
 - **FR-018**: System MUST display loading indicators while fetching search results or documentation.
+- **FR-019**: System MUST display all search results returned by the API in a single scrollable list (Note: Context7 API does not support pagination parameters).
+- **FR-020**: System MUST debounce search input with a 300ms delay before sending API requests to balance responsiveness and request efficiency.
 
 ### Key Entities
 
@@ -121,10 +136,12 @@ As a developer reading documentation, I want to quickly copy specific code snipp
 
 ## Assumptions
 
+- **Integration Method**: Direct REST API calls using native `fetch` (no third-party SDK).
+- **API Base URL**: `https://context7.com/api/v2/`
 - Context7 REST API provides a search endpoint that accepts query strings and returns library results in JSON format.
 - Context7 REST API provides a documentation endpoint that accepts a library ID and returns Markdown content.
 - Context7 supports anonymous API access with a reasonable rate limit for trial usage.
-- Context7 API Key can be included in request headers (e.g., `Authorization: Bearer [key]` or `X-API-Key: [key]`).
+- **API Authentication**: API Key is passed via `Authorization: Bearer <key>` header when configured.
 - Raycast's standard List and Detail components are sufficient for displaying search results and documentation.
 - The Context7 API response includes sufficient metadata (name, description, ID) for each library.
 - Users have stable internet connectivity for API requests.
